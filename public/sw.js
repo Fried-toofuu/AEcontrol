@@ -205,11 +205,14 @@ async function checkCachedIndex(cache, files) {
 
 async function matchInCache(cache, request, url) {
   if (request.mode === 'navigate') {
-    return (
-      (await cache.match('/index.html')) ||
-      (await cache.match('/')) ||
-      (await cache.match('./'))
-    );
+    // Cloudflare Pages answers /index.html with a 308 to /, so its cached copy is a redirected response.
+    // Returning one for a navigation makes the browser fail the load (ERR_FAILED), so only a clean copy may
+    // satisfy it; the last resort is the network fallback in the fetch handler.
+    for (const key of ['/', '/index.html', './']) {
+      const res = await cache.match(key);
+      if (res && !res.redirected) return res;
+    }
+    return undefined;
   }
   return (await cache.match(request)) || (await cache.match(url.pathname));
 }

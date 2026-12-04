@@ -11,6 +11,14 @@ import { t as tr } from '../src/i18n/vi';
 
 class MockCache {
   map = new Map<string, Response>();
+  /** Paths whose stored response is marked as a followed redirect (Pages answers /index.html with a 308 to /). */
+  redirected = new Set<string>();
+
+  private clone(res: Response, ...keys: string[]): Response {
+    const copy = res.clone();
+    if (keys.some((k) => this.redirected.has(k))) Object.defineProperty(copy, 'redirected', { value: true });
+    return copy;
+  }
 
   async match(req: any): Promise<Response | undefined> {
     const urlStr = typeof req === 'string' ? req : req.url;
@@ -18,11 +26,11 @@ class MockCache {
     const res = this.map.get(pathname) || this.map.get(urlStr);
     if (!res) {
       for (const [k, v] of this.map.entries()) {
-        if (k === pathname || k === `/${pathname}` || `/${k}` === pathname) return v.clone();
+        if (k === pathname || k === `/${pathname}` || `/${k}` === pathname) return this.clone(v, k, pathname, urlStr);
       }
       return undefined;
     }
-    return res.clone();
+    return this.clone(res, pathname, urlStr);
   }
 
   async put(req: any, res: Response): Promise<void> {
@@ -611,6 +619,44 @@ describe('Service Worker (public/sw.js)', () => {
 
       expect(networkFetch).toHaveBeenCalled();
       expect(await res.text()).toBe('from network');
+    });
+
+    it('navigate: a redirected index copy (Pages 308 /index.html to /) is skipped; the clean root copy answers', async () => {
+      const metaCache = await mockCaches.open('ae64-meta');
+      await metaCache.put('/__ae64_version__', new Response(JSON.stringify({ version: '0.2.0' })));
+
+      const app = await mockCaches.open('ae64-app-0.2.0');
+      await app.put('/index.html', new Response('<html>redirected copy</html>', { status: 200 }));
+      app.redirected.add('/index.html');
+      await app.put('/', new Response('<html>root copy</html>', { status: 200 }));
+
+      const networkFetch = vi.fn().mockResolvedValue(new Response('network', { status: 200 }));
+      vi.stubGlobal('fetch', networkFetch);
+
+      const req: any = { method: 'GET', mode: 'navigate', url: 'http://127.0.0.1:5173/' };
+      const res = await triggerFetch(req);
+
+      expect(res.redirected).toBe(false);
+      expect(await res.text()).toBe('<html>root copy</html>');
+      expect(networkFetch).not.toHaveBeenCalled();
+    });
+
+    it('navigate: when every cached copy is redirected, the navigation falls back to the network', async () => {
+      const metaCache = await mockCaches.open('ae64-meta');
+      await metaCache.put('/__ae64_version__', new Response(JSON.stringify({ version: '0.2.0' })));
+
+      const app = await mockCaches.open('ae64-app-0.2.0');
+      await app.put('/index.html', new Response('<html>redirected copy</html>', { status: 200 }));
+      app.redirected.add('/index.html');
+
+      const networkFetch = vi.fn().mockResolvedValue(new Response('fresh html', { status: 200 }));
+      vi.stubGlobal('fetch', networkFetch);
+
+      const req: any = { method: 'GET', mode: 'navigate', url: 'http://127.0.0.1:5173/' };
+      const res = await triggerFetch(req);
+
+      expect(networkFetch).toHaveBeenCalledTimes(1);
+      expect(await res.text()).toBe('fresh html');
     });
 
     it('first visit with no caches falls back to network', async () => {
