@@ -1,0 +1,9 @@
+/* Independently distributed Google Fonts Nunito Sans; OFL in assets/fonts/OFL.txt.
+   Variable normal face includes English and Vietnamese glyphs. */
+@font-face {
+  font-family: 'Nunito Sans';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 900;
+  src: url('../assets/fonts/nunito-sans.ttf') format('truetype');
+}

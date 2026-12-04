@@ -1,0 +1,73 @@
+/* Foundation dimensions from the approved v0.3 reference inventory. */
+:root {
+  /* radii */
+  --r-control: 6px;
+  --r-card: 8px;
+  --r-panel: 8px;
+  --r-key: 3.6px;
+  --r-case: 14px 14px 8px 8px;
+
+  /* spacing */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 40px;
+
+  /* type */
+  --font: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-caption: 12px;
+  --fs-label: 14px;
+  --fs-body: 16px;
+  --fs-card: 20px;
+  --fs-section: 20px;
+  --fs-hero: 24px;
+  --lh-body: 24px;
+  --lh-heading: 1.2;
+  --weight-control: 600;
+  --weight-heading: 700;
+
+  --control-h: 32px;
+  --control-lg-h: 44px;
+  --control-pad: 12px;
+  --slider-track: 4px;
+  --slider-thumb: 16px;
+  --switch-w: 48px;
+  --switch-h: 24px;
+  --switch-thumb: 18px;
+  --panel-pad: 24px;
+  --panel-gap: 16px;
+
+  /* motion */
+  --ease: ease-out;
+  --t-fast: 100ms;
+  --t-med: 200ms;
+  --t-slow: 200ms;
+
+  /* layout */
+  --rail-w: 80px;
+  --sidebar-w: 264px;
+  --topbar-h: 80px;
+  --context-inset: 16px;
+  --main-x: 392px;
+  --main-right: 32px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-med: 0ms;
+    --t-slow: 0ms;
+  }
+}
+
+:root {
+  /* SwitchSwatch housing: always dark, so pale stem colours (#fff, #eaeaea, #f0f6bb) stay visible. */
+  --swatch-housing: var(--bg-1);
+}
+/* If a light theme is added later, add it to this list. */
+:root[data-theme='light'],
+:root[data-theme='indigo-light'] { --swatch-housing: #2a2f38; }

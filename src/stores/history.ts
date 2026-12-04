@@ -1,0 +1,121 @@
+// Session undo/redo. Entries mutate page-store state and enqueue the same sync jobs as the original edit.
+import { defineStore } from 'pinia';
+import { computed, ref, shallowRef, watch } from 'vue';
+import { useDeviceStore } from './device';
+import { useCalibrationStore } from './calibration';
+
+export interface HistoryEntry {
+  label: string;
+  undo: () => void;
+  redo: () => void;
+  /** Consecutive pushes with the same key within COALESCE_MS merge into one entry (slider drags, typing). */
+  coalesce?: string;
+  /**
+   * Merging into the gesture's entry (`older`, same `coalesce`): the merged entry. Without it the older undo is kept and the
+   * newer redo taken, which is right only when every step of the gesture changes the same state (U-02: a step may change
+   * other keys than the step before; their values from before the gesture must be in the undo too).
+   */
+  absorb?: (older: HistoryEntry) => HistoryEntry;
+  /** Whose state the entry changes (e.g. 'gamepad'): `dropOwned` removes that owner's entries only (U-16). */
+  owner?: string;
+}
+
+const MAX_ENTRIES = 200;
+const COALESCE_MS = 800;
+
+interface Stored extends HistoryEntry { at: number; id: number }
+
+export const useHistoryStore = defineStore('history', () => {
+  let nextId = 1;
+  const undoStack = shallowRef<Stored[]>([]);
+  const redoStack = shallowRef<Stored[]>([]);
+  /**
+   * > 0 while a page holds an unsaved draft (macro editor, advanced-key editor): Ctrl+Z would otherwise
+   * write an older saved change to the keyboard instead of undoing the draft edit.
+   */
+  const suspensions = ref(0);
+  const suspended = computed(() => suspensions.value > 0);
+  const canUndo = computed(() => !suspended.value && undoStack.value.length > 0);
+  const canRedo = computed(() => !suspended.value && redoStack.value.length > 0);
+  const undoLabel = computed(() => undoStack.value.at(-1)?.label ?? null);
+  /** Identity of the top entry (kept through coalescing, undo and redo): lets a toast undo only the entry it named. */
+  const undoId = computed(() => undoStack.value.at(-1)?.id ?? null);
+  const redoLabel = computed(() => redoStack.value.at(-1)?.label ?? null);
+
+  function push(entry: HistoryEntry): void {
+    const now = Date.now();
+    const top = undoStack.value.at(-1);
+    redoStack.value = [];
+    if (entry.coalesce && top?.coalesce === entry.coalesce && now - top.at < COALESCE_MS) {
+      // Keep the oldest undo (state before the gesture), take the newest redo; or the entry's own merge (first value wins).
+      const merged = entry.absorb ? entry.absorb(top) : { ...top, redo: entry.redo };
+      undoStack.value = [...undoStack.value.slice(0, -1), { ...merged, coalesce: top.coalesce, at: now, id: top.id }];
+      return;
+    }
+    undoStack.value = [...undoStack.value, { ...entry, at: now, id: nextId++ }].slice(-MAX_ENTRIES);
+  }
+
+  /** No undo/redo while calibrating: it would write performance records to a keyboard in calibration mode. */
+  function locked(): boolean {
+    return suspended.value || useDeviceStore().calibrationLocked() || useCalibrationStore().phase !== 'idle';
+  }
+
+  /** Turn undo/redo off until the returned release is called (idempotent). */
+  function suspend(): () => void {
+    suspensions.value++;
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      suspensions.value--;
+    };
+  }
+
+  function undo(): void {
+    if (locked()) return;
+    const e = undoStack.value.at(-1);
+    if (!e) return;
+    undoStack.value = undoStack.value.slice(0, -1);
+    e.undo();
+    redoStack.value = [...redoStack.value, { ...e, coalesce: undefined }];
+  }
+
+  function redo(): void {
+    if (locked()) return;
+    const e = redoStack.value.at(-1);
+    if (!e) return;
+    redoStack.value = redoStack.value.slice(0, -1);
+    e.redo();
+    undoStack.value = [...undoStack.value, { ...e, coalesce: undefined }];
+  }
+
+  function clear(): void {
+    undoStack.value = [];
+    redoStack.value = [];
+  }
+
+  /** Forget one owner's undo and redo entries (its state was replaced from elsewhere); every other entry stays. */
+  function dropOwned(owner: string): void {
+    undoStack.value = undoStack.value.filter((e) => e.owner !== owner);
+    redoStack.value = redoStack.value.filter((e) => e.owner !== owner);
+  }
+
+  // Another keyboard (or the demo) was connected: an entry made on the old one must never be undone onto this one.
+  watch(() => useDeviceStore().connection, clear, { flush: 'sync' });
+
+  /** Global Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z. Text inputs keep their native undo. Returns a remover. */
+  function installShortcuts(target: Window = window): () => void {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el && (el.isContentEditable || el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'range' && !el.closest('[data-app-keys]')))) return;
+      const k = e.key.toLowerCase();
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+      else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); redo(); }
+    };
+    target.addEventListener('keydown', onKey);
+    return () => target.removeEventListener('keydown', onKey);
+  }
+
+  return { canUndo, canRedo, undoLabel, undoId, redoLabel, suspended, push, undo, redo, clear, dropOwned, suspend, installShortcuts };
+});

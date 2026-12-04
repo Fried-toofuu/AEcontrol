@@ -1,0 +1,17 @@
+{
+  "name": "AEcontrol",
+  "description": "Local-first driver for the Everglide AE64 family (Max, Pro); also views other keyboards on the same platform",
+  "short_name": "AEcontrol",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#111213",
+  "background_color": "#111213",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
