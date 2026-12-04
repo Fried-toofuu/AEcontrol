@@ -2,7 +2,7 @@
 
 AEcontrol is an independent, Wootility-inspired keyboard configurator for supported **Everglide AE64** keyboards. It runs entirely in your browser, talks to the keyboard over WebHID, and keeps everything local: no account, no telemetry of its own, no cloud sync.
 
-> **Production website:** https://aecontrol.pages.dev
+> **Production website:** https://aecontrol-app.pages.dev
 
 AEcontrol is an independent keyboard configurator for supported Everglide AE64 keyboards. It is not affiliated with, endorsed by, or an official product of Everglide or Wooting.
 

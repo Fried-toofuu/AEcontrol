@@ -6,7 +6,7 @@ AEcontrol deploys as a static site (Cloudflare Pages Free, Git integration).
 
 | Setting | Value |
 | --- | --- |
-| Project name | `aecontrol` (closest available slug if taken) |
+| Project name | `aecontrol-app` (closest available slug if taken) |
 | Repository | the owner's `AEcontrol` GitHub repository |
 | Production branch | `main` |
 | Framework preset | Vue (Vite) |
