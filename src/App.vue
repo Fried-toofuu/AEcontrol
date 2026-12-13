@@ -177,6 +177,8 @@ onBeforeUnmount(() => {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  /* Keep the page width identical whether or not the outer scrollbar is visible. */
+  scrollbar-gutter: stable;
 }
 .main__wait {
   position: absolute;
