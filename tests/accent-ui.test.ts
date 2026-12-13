@@ -331,23 +331,28 @@ describe('ColorPicker recent=false (DESIGN J §3.1)', () => {
   });
 });
 
-describe('ThemePicker tiles preview the accent (DESIGN J §3.2)', () => {
-  it('each scene gets the set of its own theme; Auto: graphite and light scenes each their own; none without a colour', async () => {
+describe('ThemePicker previews the accent (DESIGN J §3.2)', () => {
+  it('the large preview shows the resolved theme, and every theme gets its own accent set', async () => {
+    setTheme('auto');
     const w = mount(ThemePicker);
-    expect(w.findAll('.tp__scene').every((s) => !(s.attributes('style') ?? '').includes('--acc'))).toBe(true);
+    expect(w.findAll('.tp__scene')).toHaveLength(1);
+    expect(w.findAll('.tp__scene')[0].attributes('data-theme')).toBe('graphite');
+    expect(w.get('.tp__scene').attributes('style') ?? '').not.toContain('--acc');
     setAccent('#3a2bd1');
     await nextTick();
     const all = accentVarsAllThemes('#3a2bd1');
-    const scenes = w.findAll('.tp__scene');
-    expect(scenes).toHaveLength(13); // Auto's two halves + the 11 themes
-    expect(scenes.slice(0, 2).map((s) => s.attributes('data-theme'))).toEqual(['graphite', 'light']);
-    for (const s of scenes) {
-      const id = s.attributes('data-theme') as keyof typeof all;
-      const el = s.element as HTMLElement;
+    const check = (el: HTMLElement, id: keyof typeof all) => {
       for (const k of ACC_VAR_KEYS) expect(el.style.getPropertyValue(k), `${id} ${k}`).toBe(all[id][k]);
+    };
+    check(w.get('.tp__scene').element as HTMLElement, 'graphite');
+    for (const id of THEMES) {
+      setTheme(id);
+      await nextTick();
+      const scenes = w.findAll('.tp__scene');
+      expect(scenes).toHaveLength(1);
+      expect(scenes[0].attributes('data-theme')).toBe(id);
+      check(scenes[0].element as HTMLElement, id);
     }
-    const [g, l] = scenes.slice(0, 2).map((s) => (s.element as HTMLElement).style.getPropertyValue('--acc'));
-    expect([g, l]).toEqual(['#8394ff', '#3a2bd1']);
     w.unmount();
   });
 });
@@ -384,7 +389,7 @@ describe('AccentPicker (DESIGN J §3.1, §7)', () => {
     expect(radios()[3].attributes('aria-checked')).toBe('true');
     expect(radios()[3].find('.acc__chk').exists()).toBe(true);
     expect(status().get('.acc__hex').text()).toBe('#b883ff');
-    expect(status().get('.acc__note').text()).toBe(t('acc.adjusted', { picked: '#b57bff', theme: 'Graphite', applied: '#b883ff' }));
+    expect(status().get('.acc__note').text()).toBe(t('acc.adjusted', { picked: '#b57bff', theme: t('theme.graphite'), applied: '#b883ff' }));
     expect(status().find('.acc__warn').exists()).toBe(false);
     expect(status().attributes('aria-live')).toBe('polite');
   });

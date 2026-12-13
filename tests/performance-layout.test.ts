@@ -188,15 +188,19 @@ describe('Travel responsive layout rules', () => {
   const source = readFileSync('src/components/performance/TravelTab.vue', 'utf8');
   const css = source.slice(source.indexOf('<style scoped>'));
 
-  it('keeps the 760px Actuation column and numeric alternative beside the schematic', () => {
-    expect(css).toMatch(/\.ws--actuation\s*\{[^}]*max-width:\s*760px[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/);
+  it('keeps a wide Actuation column and numeric alternative beside the schematic', () => {
+    expect(css).toMatch(/\.ws--actuation\s*\{[^}]*max-width:\s*1040px[^}]*grid-template-columns:\s*minmax\(0,\s*1\.25fr\)\s+minmax\(0,\s*1fr\)/);
     expect(css).toMatch(/\.act\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+150px/);
-    expect(css).toMatch(/\.act :deep\(\.te\)\s*\{[^}]*height:\s*160px/);
+    expect(css).toMatch(/\.act :deep\(\.te\)\s*\{[^}]*height:\s*186px/);
+    expect(css).toMatch(/\.act :deep\(\.te__switch\)\s*\{[^}]*width:\s*104px[^}]*height:\s*186px/);
+    expect(css).toMatch(/\.field__row\s*\{[^}]*flex-wrap:\s*wrap/);
     expect(css).not.toMatch(/\.act\s*\{[^}]*flex-wrap:\s*wrap/);
   });
 
   it('uses three Rapid panels on desktops, two at960 and one in narrow containers', () => {
     expect(css).toMatch(/\.ws--rapid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/);
+    expect(css).toMatch(/@container\s*\(max-width:\s*900px\)\s*\{\s*\.ws-sub\s*\{[^}]*repeat\(2,/);
+    expect(css).toMatch(/@container\s*\(max-width:\s*820px\)\s*\{\s*\.ws--actuation\s*\{[^}]*grid-template-columns:\s*1fr/);
     expect(css).toMatch(/@container\s*\(max-width:\s*760px\)\s*\{\s*\.ws--rapid\s*\{[^}]*repeat\(2,/);
     expect(css).toMatch(/@container\s*\(max-width:\s*560px\)\s*\{\s*\.grid\s*\{[^}]*grid-template-columns:\s*1fr/);
     expect(css).not.toMatch(/\.(?:wb|grid|editors)\s*\{[^}]*overflow(?:-y)?:\s*hidden/);

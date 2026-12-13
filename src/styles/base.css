@@ -109,6 +109,34 @@ a {
   border: 0;
 }
 
+/* Keyboard band: the fixed header of a keyboard page (the body below scrolls on its own). */
+.kb-pin {
+  background: var(--panel);
+  border-bottom: 1px solid var(--line-1);
+  padding-block: var(--s-2);
+}
+
+/* Fixed keyboard header + inner scrolling body. */
+.tab-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+.tab-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tab-gap, var(--s-4));
+  padding-bottom: var(--s-8);
+  scrollbar-gutter: stable;
+}
+.tab-scroll--block { display: block; }
+
 /* Skeleton shimmer */
 .skeleton {
   background: linear-gradient(90deg, var(--bg-3) 0%, var(--bg-4) 50%, var(--bg-3) 100%);

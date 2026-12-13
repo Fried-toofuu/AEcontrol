@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { IconArrowsExchange, IconKeyboard, IconPlugConnectedX } from '@tabler/icons-vue';
+import { IconArrowsExchange, IconPlugConnectedX } from '@tabler/icons-vue';
+import { NavQuick } from '../icons/NavIcons';
 import Button from '../ui/Button.vue';
 import IconButton from '../ui/IconButton.vue';
 import Segmented from '../ui/Segmented.vue';
@@ -49,7 +50,7 @@ const summaryStatus = computed(() => fwStatus.value ?? (device.staleCalibration 
   <div class="dc" :class="{ 'dc--compact': compact, 'dc--disclosure': disclosure }" :title="cardTitle">
     <component :is="disclosure ? 'details' : 'div'" class="dc__inner" :open="disclosure && device.staleCalibration || undefined">
       <summary v-if="disclosure" class="dc__summary" :aria-label="`${name} · ${summaryStatus}`" :title="`${name} · ${summaryStatus}`">
-        <IconKeyboard class="dc__picture" :size="40" stroke-width="1.2" aria-hidden="true" />
+        <NavQuick class="dc__picture" :size="40" stroke-width="1.2" aria-hidden="true" />
         <span class="dc__summary-id"><strong>{{ name }}</strong><small :role="device.staleCalibration ? 'alert' : undefined">{{ summaryStatus }}</small></span>
       </summary>
       <div class="dc__controls">

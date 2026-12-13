@@ -3,10 +3,10 @@ import { createRouter, createWebHashHistory } from 'vue-router';
 import type { Router, RouteRecordRaw } from 'vue-router';
 import type { Component } from 'vue';
 import { getActivePinia } from 'pinia';
+import { IconSettings } from '@tabler/icons-vue';
 import {
-  IconAdjustmentsHorizontal, IconBulb, IconCpu, IconCursorText, IconDeviceGamepad2, IconKeyboard, IconLayoutDashboard,
-  IconListDetails, IconSettings, IconStack2, IconStethoscope,
-} from '@tabler/icons-vue';
+  NavActuation, NavDiagnostics, NavFirmware, NavGamepad, NavMacro, NavProfiles, NavQuick, NavRemap, NavRgb, NavTyping,
+} from './components/icons/NavIcons';
 import type { MessageKey } from './i18n/vi';
 import OverviewPage from './pages/OverviewPage.vue';
 import { useDeviceStore } from './stores/device';
@@ -34,27 +34,27 @@ export const NAV: { group: MessageKey; items: NavItem[] }[] = [
   {
     group: 'nav.groupKeyboard',
     items: [
-      { path: '/overview', title: 'page.overview', icon: IconLayoutDashboard, tone: 'var(--f-overview)' },
-      { path: '/performance', title: 'page.performance', icon: IconAdjustmentsHorizontal, tone: 'var(--f-performance)' },
-      { path: '/profiles', title: 'page.profiles', icon: IconStack2, tone: 'var(--f-profiles)' },
-      { path: '/typing', title: 'page.typing', icon: IconCursorText, tone: 'var(--f-live)' },
+      { path: '/overview', title: 'page.overview', icon: NavQuick, tone: 'var(--f-overview)' },
+      { path: '/performance', title: 'page.performance', icon: NavActuation, tone: 'var(--f-performance)' },
+      { path: '/profiles', title: 'page.profiles', icon: NavProfiles, tone: 'var(--f-profiles)' },
+      { path: '/typing', title: 'page.typing', icon: NavTyping, tone: 'var(--f-live)' },
     ],
   },
   {
     group: 'nav.groupCustomize',
     items: [
-      { path: '/keymap', title: 'page.keymap', icon: IconKeyboard, tone: 'var(--f-keymap)' },
-      { path: '/macro', title: 'page.macro', icon: IconListDetails, tone: 'var(--f-macro)' },
-      { path: '/lighting', title: 'page.lighting', icon: IconBulb, tone: 'var(--f-lighting)' },
-      { path: '/gamepad', title: 'page.gamepad', icon: IconDeviceGamepad2, tone: 'var(--f-gamepad)' },
+      { path: '/keymap', title: 'page.keymap', icon: NavRemap, tone: 'var(--f-keymap)' },
+      { path: '/macro', title: 'page.macro', icon: NavMacro, tone: 'var(--f-macro)' },
+      { path: '/lighting', title: 'page.lighting', icon: NavRgb, tone: 'var(--f-lighting)' },
+      { path: '/gamepad', title: 'page.gamepad', icon: NavGamepad, tone: 'var(--f-gamepad)' },
     ],
   },
   {
     group: 'nav.groupDevice',
     items: [
       { path: '/settings', title: 'page.settings', icon: IconSettings, tone: 'var(--f-settings)' },
-      { path: '/diagnostics', title: 'page.diagnostics', icon: IconStethoscope, tone: 'var(--f-diagnostics)' },
-      { path: '/firmware', title: 'page.firmware', icon: IconCpu, tone: 'var(--f-diagnostics)', labs: true },
+      { path: '/diagnostics', title: 'page.diagnostics', icon: NavDiagnostics, tone: 'var(--f-diagnostics)' },
+      { path: '/firmware', title: 'page.firmware', icon: NavFirmware, tone: 'var(--f-diagnostics)', labs: true },
     ],
   },
 ];

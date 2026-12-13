@@ -224,6 +224,18 @@ const focusStart = () => actionsEl.value?.querySelector<HTMLElement>('button')?.
 function revealSession(): void {
   const card = sessionEl.value?.$el;
   const board = boardEl();
+  const pane = card?.closest<HTMLElement>('.tab-scroll');
+  if (card && pane && pane.getBoundingClientRect().height > 0) {
+    // The board is a fixed header now: the session card scrolls inside the pane below it.
+    const view = pane.getBoundingClientRect();
+    const target = Math.max(0, card.getBoundingClientRect().bottom - view.top + pane.scrollTop - (view.height - 16));
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (Math.abs(target - pane.scrollTop) >= 1) {
+      if (typeof pane.scrollTo === 'function') pane.scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
+      else pane.scrollTop = target;
+    }
+    return;
+  }
   const scroller = board?.closest<HTMLElement>('.main__scroll');
   if (!card || !board || !scroller) return;
   const view = scroller.getBoundingClientRect();
@@ -419,7 +431,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="calibration-workspace">
+  <div class="calibration-workspace tab-frame">
   <h2 class="sr-only">{{ t('page.calibration') }}</h2>
   <TabKeyboard ref="tkEl" class="kbrow" :selection-bar="false" :board-class="{ board: true, 'board--live': running }">
       <KeyboardView
@@ -451,6 +463,7 @@ onBeforeUnmount(() => {
     </aside></template>
   </TabKeyboard>
 
+  <div class="tab-scroll tab-scroll--block">
   <div class="calibration-session-grid">
   <Card ref="sessionEl" class="progress">
     <div class="ses__top">
@@ -580,6 +593,7 @@ onBeforeUnmount(() => {
       <Button variant="danger" @click="leaveNow">{{ t('calibration.leaveGo') }}</Button>
     </template>
   </Dialog>
+  </div>
   </div>
 </template>
 

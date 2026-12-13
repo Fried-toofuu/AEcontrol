@@ -1,7 +1,11 @@
 <script setup lang="ts">
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import type { RouteLocationRaw } from 'vue-router';
-import { IconActivity, IconAdjustmentsHorizontal, IconBolt, IconBulb, IconChevronLeft, IconDeviceGamepad2, IconHelp, IconKeyboard, IconListDetails, IconSettings, IconStack2, IconTarget, IconCursorText, IconStethoscope, IconCpu } from '@tabler/icons-vue';
+import { IconChevronLeft, IconHelp, IconSettings } from '@tabler/icons-vue';
+import {
+  NavActuation, NavAdvanced, NavCalibration, NavDiagnostics, NavFirmware, NavGamepad, NavMacro,
+  NavProfiles, NavQuick, NavRemap, NavRgb, NavRapid, NavSwitch, NavTest, NavTyping,
+} from '../icons/NavIcons';
 import type { Component } from 'vue';
 import DeviceCard from './DeviceCard.vue';
 import ProfileSelect from './ProfileSelect.vue';
@@ -36,31 +40,31 @@ type Destination = { id: string; label: string; path: string; tab?: string; metr
 const section = computed(() => route.path === '/diagnostics' ? 'help'
   : route.path === '/settings' || route.path === '/firmware' || (route.path === '/performance' && route.query.tab === 'switch') ? 'settings' : 'keyboard');
 const destinations = computed<Destination[]>(() => {
-  if (section.value === 'help') return [{ id: 'diagnostics', label: t('page.diagnostics'), path: '/diagnostics', icon: IconStethoscope }];
+  if (section.value === 'help') return [{ id: 'diagnostics', label: t('page.diagnostics'), path: '/diagnostics', icon: NavDiagnostics }];
   if (section.value === 'settings') return [
     { id: 'settings', label: ft('general'), path: '/settings', icon: IconSettings },
-    { id: 'switch', label: ft('switches'), path: '/performance', tab: 'switch', icon: IconAdjustmentsHorizontal },
-    ...(firmware.enabled || firmware.active ? [{ id: 'firmware', label: t('page.firmware'), path: '/firmware', icon: IconCpu }] : []),
+    { id: 'switch', label: ft('switches'), path: '/performance', tab: 'switch', icon: NavSwitch },
+    ...(firmware.enabled || firmware.active ? [{ id: 'firmware', label: t('page.firmware'), path: '/firmware', icon: NavFirmware }] : []),
   ];
   return [
-    { id: 'quick', label: ft('quick'), path: '/overview', icon: IconAdjustmentsHorizontal },
-    { id: 'profiles', label: ft('profiles'), path: '/profiles', icon: IconStack2 },
-    { id: 'actuation', label: ft('actuation'), path: '/performance', tab: 'travel', metric: 'actuation', icon: IconTarget },
-    { id: 'rapid', label: ft('rapid'), path: '/performance', tab: 'travel', metric: 'rt', icon: IconActivity },
-    { id: 'rgb', label: ft('rgb'), path: '/lighting', icon: IconBulb },
-    { id: 'remap', label: ft('remap'), path: '/keymap', icon: IconKeyboard },
-    { id: 'advanced', label: ft('advanced'), path: '/performance', tab: 'advanced', icon: IconBolt },
-    ...(!isGeneric.value ? [{ id: 'gamepad', label: t('page.gamepad'), path: '/gamepad', icon: IconDeviceGamepad2 }] : []),
+    { id: 'quick', label: ft('quick'), path: '/overview', icon: NavQuick },
+    { id: 'profiles', label: ft('profiles'), path: '/profiles', icon: NavProfiles },
+    { id: 'actuation', label: ft('actuation'), path: '/performance', tab: 'travel', metric: 'actuation', icon: NavActuation },
+    { id: 'rapid', label: ft('rapid'), path: '/performance', tab: 'travel', metric: 'rt', icon: NavRapid },
+    { id: 'rgb', label: ft('rgb'), path: '/lighting', icon: NavRgb },
+    { id: 'remap', label: ft('remap'), path: '/keymap', icon: NavRemap },
+    { id: 'advanced', label: ft('advanced'), path: '/performance', tab: 'advanced', icon: NavAdvanced },
+    ...(!isGeneric.value ? [{ id: 'gamepad', label: t('page.gamepad'), path: '/gamepad', icon: NavGamepad }] : []),
   ];
 });
 const tools = computed<Destination[]>(() => section.value === 'keyboard' ? [
-  ...(!isGeneric.value ? [{ id: 'calibration', label: t('page.calibration'), path: '/performance', tab: 'calibration', icon: IconTarget }] : []),
-  { id: 'test', label: t('ptab.test'), path: '/performance', tab: 'test', icon: IconActivity },
-  { id: 'macro', label: t('page.macro'), path: '/macro', icon: IconListDetails },
-  { id: 'typing', label: t('page.typing'), path: '/typing', icon: IconCursorText },
+  ...(!isGeneric.value ? [{ id: 'calibration', label: t('page.calibration'), path: '/performance', tab: 'calibration', icon: NavCalibration }] : []),
+  { id: 'test', label: t('ptab.test'), path: '/performance', tab: 'test', icon: NavTest },
+  { id: 'macro', label: t('page.macro'), path: '/macro', icon: NavMacro },
+  { id: 'typing', label: t('page.typing'), path: '/typing', icon: NavTyping },
 ] : []);
 const primary = computed(() => [
-  { id: 'keyboard', label: ft('keyboard'), path: '/overview', icon: IconKeyboard },
+  { id: 'keyboard', label: ft('keyboard'), path: '/overview', icon: NavQuick },
   { id: 'settings', label: ft('settings'), path: '/settings', icon: IconSettings },
   { id: 'help', label: ft('help'), path: '/diagnostics', icon: IconHelp },
 ]);

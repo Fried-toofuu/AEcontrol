@@ -619,7 +619,7 @@ function tryNow() {
 </script>
 
 <template>
-  <div class="wb">
+  <div class="wb tab-frame">
       <!-- keyboard + scope bar -->
       <TabKeyboard :shows="shows" :shows-alt="showsAlt" :tip="scoped ? t('perf.scopeSelTip') : t('perf.scopeAllTip', { n: device.keys.length })">
         <KeyboardView
@@ -649,6 +649,7 @@ function tryNow() {
         </template>
       </TabKeyboard>
 
+      <div class="tab-scroll">
       <div class="ws-head" :class="{ 'ws-head--actuation': workspace === 'actuation' }">
         <h2 class="ws-head__title">{{ ft(workspace === 'rt' ? 'rapid' : 'actuation') }}</h2>
         <div class="ws-head__actions" role="group" :aria-label="t('perf.scopeSelTip')">
@@ -1110,6 +1111,7 @@ function tryNow() {
         <Button variant="primary" :disabled="!saveName.trim()" @click="confirmSave">{{ t('perf.presetSaveBtn') }}</Button>
       </template>
     </Dialog>
+      </div>
   </div>
 </template>
 
@@ -1118,7 +1120,7 @@ function tryNow() {
 /* The complete keyboard leads the workspace; display preferences stay below the editor. */
 .wb__bar { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-3); }
 .ws-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
-.ws-head--actuation { width: 100%; max-width: 760px; margin-inline: auto; }
+.ws-head--actuation { width: 100%; max-width: 1040px; margin-inline: auto; }
 .ws-head__titles { flex: 1 1 320px; min-width: 0; }
 .ws-head__title { margin: 0; font-size: var(--fs-hero); font-weight: 700; line-height: 1.2; color: var(--fg-1); }
 .ws-head__sub { margin: 2px 0 0; font-size: var(--fs-label); color: var(--fg-3); }
@@ -1163,7 +1165,7 @@ function tryNow() {
 
 .grid { display: grid; gap: var(--panel-gap); align-items: start; }
 /* G2 compositions: Actuation Point is the reference's centred 760 px two-panel column; Rapid Trigger is three panels. */
-.ws--actuation { width: 100%; max-width: 760px; margin: 0 auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ws--actuation { width: 100%; max-width: 1040px; margin: 0 auto; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .ws--actuation > .c-presets { grid-column: 1 / -1; }
 .ws--rapid { width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ws--rapid > .c-presets { grid-column: 1 / -1; }
@@ -1177,6 +1179,8 @@ function tryNow() {
 .c-mode :deep(.sw__label), .c-cont :deep(.sw__label) { display: none; }
 .c-act { gap: var(--s-3); }
 .ws-scope { margin: 0; font-size: var(--fs-label); font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--acc); }
+@container (max-width: 900px) { .ws-sub { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 820px) { .ws--actuation { grid-template-columns: 1fr; } }
 @container (max-width: 760px) { .ws--rapid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @container (max-width: 560px) { .grid { grid-template-columns: 1fr; } .ws-sub { grid-template-columns: 1fr; } }
 .loading-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1190,7 +1194,7 @@ function tryNow() {
 .kept--empty { margin-top: calc(-1 * var(--s-4)); }
 .kept__text { flex: 1 1 auto; min-width: 0; margin: 0; }
 .saved { width: 100%; margin-top: var(--s-4); }
-.saved--actuation { max-width: 760px; margin-right: auto; margin-left: auto; }
+.saved--actuation { max-width: 1040px; margin-right: auto; margin-left: auto; }
 
 .loading { grid-column: 1 / -1; margin: 0; color: var(--fg-3); }
 .skel-card {
@@ -1205,8 +1209,8 @@ function tryNow() {
 
 /* In the Actuation grower the editor and readout are centred in the spare height. */
 .act { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: var(--s-2); align-items: center; }
-.act :deep(.te) { height: 160px; gap: var(--s-1); }
-.act :deep(.te__switch) { width: 80px; height: 160px; }
+.act :deep(.te) { height: 186px; gap: var(--s-1); justify-self: center; }
+.act :deep(.te__switch) { width: 104px; height: 186px; }
 .act :deep(.te__scale) { gap: 2px; }
 .act :deep(.te__ruler) { width: 30px; }
 @container (max-width: 560px) {
@@ -1272,7 +1276,7 @@ function tryNow() {
 .continuous { display: grid; gap: var(--s-2); margin-top: auto; padding-top: var(--s-4); border-top: 1px solid var(--line-1); }
 /* In a grower the fields share the spare height, each centred in its share. */
 .field { display: flex; flex: 1 1 auto; flex-direction: column; justify-content: center; gap: var(--s-2); }
-.field__row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.field__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-1) var(--s-3); }
 .field__label { color: var(--fg-2); }
 .field__row :deep(.nf) { width: 132px; }
 

@@ -4,11 +4,12 @@
 // page only once every write to the keyboard is done (useAppSettings().applyAndReload).
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import {
-  IconAlertCircle, IconAlertTriangle, IconArrowRight, IconCircleCheck, IconDeviceLaptop, IconDownload, IconKeyboard,
+  IconAlertCircle, IconAlertTriangle, IconArrowRight, IconCircleCheck, IconDeviceLaptop, IconDownload,
   IconRestore, IconShieldCheck, IconUpload,
 } from '@tabler/icons-vue';
 import Card from '../ui/Card.vue';
 import Button from '../ui/Button.vue';
+import { NavQuick } from '../icons/NavIcons';
 import Dialog from '../ui/Dialog.vue';
 import Switch from '../ui/Switch.vue';
 import { useToast } from '../ui/toast';
@@ -165,7 +166,7 @@ async function run(kind: 'import' | 'reset'): Promise<void> {
     <div class="dl">
       <section class="dl__col" aria-labelledby="dl-k">
         <div class="dl__head">
-          <span class="dl__icon" style="--f: var(--f-keymap)"><IconKeyboard :size="18" stroke-width="1.5" aria-hidden="true" /></span>
+          <span class="dl__icon" style="--f: var(--f-keymap)"><NavQuick :size="18" stroke-width="1.5" aria-hidden="true" /></span>
           <div>
             <h4 id="dl-k" class="dl__title">{{ t('data.onKeyboard') }}</h4>
             <p class="dl__sub">{{ t('data.onKeyboardSub') }}</p>

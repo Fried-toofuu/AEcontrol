@@ -30,8 +30,8 @@ const TRACK_W = 16;
 const LABEL_X = 276;
 const LABEL_GAP = 14;
 // switch geometry
-const STEM_TRAVEL = 32; // cap bottom (y 84) meets the housing top (y 118) at full travel
-const FLOOR_Y = 292;
+const STEM_TRAVEL = 32; // the cap rests on the housing (y 116/118) and sinks into it at full travel
+const FLOOR_Y = 280;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ratio = computed(() => clamp01(props.travel / props.range));
@@ -84,9 +84,9 @@ const labelled = computed(() => {
 const deadTop = computed(() => (props.settings && props.settings.pressDeadStroke > 0 ? gy(props.settings.pressDeadStroke) - GY0 : 0));
 const deadBottom = computed(() => (props.settings && props.settings.releaseDeadStroke > 0 ? GY1 - gy(props.range - props.settings.releaseDeadStroke) : 0));
 
-/** Zig-zag spring between the magnet and the housing floor; compresses as the stem goes down. */
+/** Zig-zag spring between the moving magnet and the housing floor; compresses as the stem goes down. */
 const spring = computed(() => {
-  const top = 216 + d.value;
+  const top = 232 + d.value;
   const coils = 8;
   const step = (FLOOR_Y - top) / (coils * 2);
   let p = `M100 ${top}`;
@@ -114,38 +114,90 @@ const field = computed(() => 0.12 + ratio.value * 0.7);
       <pattern id="sim-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
         <rect width="3" height="6" fill="var(--m-deadzone)" opacity=".26" />
       </pattern>
+      <linearGradient id="sim-capface" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--ill-hi)" />
+        <stop offset=".6" stop-color="var(--ill-cap-top)" stop-opacity=".28" />
+        <stop offset="1" stop-color="var(--ill-cap-bottom)" stop-opacity=".62" />
+      </linearGradient>
+      <linearGradient id="sim-stem" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="var(--ill-stem)" />
+        <stop offset=".45" stop-color="var(--ill-hi)" />
+        <stop offset="1" stop-color="var(--ill-stem)" />
+      </linearGradient>
+      <linearGradient id="sim-spring" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--ill-stem)" />
+        <stop offset=".35" stop-color="var(--fg-2)" />
+        <stop offset="1" stop-color="var(--ill-stem)" />
+      </linearGradient>
+      <linearGradient id="sim-pcb" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="var(--ill-house-top)" />
+        <stop offset="1" stop-color="var(--ill-house-bottom)" />
+      </linearGradient>
+      <radialGradient id="sim-glow">
+        <stop offset="0" stop-color="var(--m-actuation)" stop-opacity=".5" />
+        <stop offset=".55" stop-color="var(--m-actuation)" stop-opacity=".14" />
+        <stop offset="1" stop-color="var(--m-actuation)" stop-opacity="0" />
+      </radialGradient>
+      <clipPath id="sim-window">
+        <path d="M45 162h110v112a5 5 0 0 1-5 5H50a5 5 0 0 1-5-5Z" />
+      </clipPath>
     </defs>
 
     <!-- ===== switch cut-away ===== -->
-    <!-- bottom housing (cut) -->
-    <path d="M30 152 h140 v136 a10 10 0 0 1 -10 10 h-120 a10 10 0 0 1 -10 -10 z" fill="url(#sim-house)" stroke="var(--line-2)" />
-    <path d="M44 160 v124 M156 160 v124" stroke="var(--line-1)" />
-    <!-- spring -->
-    <path :d="spring" fill="none" stroke="var(--fg-3)" stroke-width="2" stroke-linejoin="round" />
-    <!-- Hall sensor on the PCB + field hint -->
-    <rect x="6" y="304" width="188" height="9" rx="2" fill="var(--bg-4)" />
-    <rect x="86" y="296" width="28" height="8" rx="2" class="sim__sensor" />
-    <g class="sim__field" :style="{ opacity: field }">
-      <path :d="`M88 ${222 + d} C 62 ${250 + d / 2}, 62 280, 92 298`" />
-      <path :d="`M112 ${222 + d} C 138 ${250 + d / 2}, 138 280, 108 298`" />
+    <!-- ground shadow -->
+    <ellipse cx="100" cy="318" rx="82" ry="7" fill="var(--ill-shade)" opacity=".35" />
+
+    <!-- PCB with Hall sensor -->
+    <path d="M12 296h176a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4Z" fill="url(#sim-pcb)" stroke="var(--line-2)" />
+    <path d="M26 303h28M146 303h28M92 303h6M102 303h6" stroke="var(--m-actuation)" stroke-opacity=".35" stroke-width="1.2" />
+    <circle cx="48" cy="306" r="1.8" fill="var(--fg-4)" />
+    <circle cx="152" cy="306" r="1.8" fill="var(--fg-4)" />
+    <circle cx="100" cy="288" r="38" fill="url(#sim-glow)" />
+    <rect x="84" y="286" width="32" height="9" rx="2" class="sim__sensor" />
+    <rect x="84" y="286" width="32" height="2" rx="1" fill="var(--m-actuation)" opacity=".8" />
+
+    <!-- plate -->
+    <path d="M8 146h184v9H8z" fill="var(--ill-plate)" stroke="var(--line-2)" />
+    <path d="M13 150h174" stroke="var(--ill-hi)" stroke-width="1" opacity=".7" />
+
+    <!-- bottom housing, cut away to show the spring -->
+    <path d="M32 152h136l8 12v112a9 9 0 0 1-9 9H33a9 9 0 0 1-9-9V164Z" fill="url(#sim-house)" stroke="var(--line-2)" />
+    <path d="M32 152h136l8 12" fill="none" stroke="var(--ill-hi)" stroke-opacity=".7" stroke-width="1.2" />
+    <path d="M45 162h110v112a5 5 0 0 1-5 5H50a5 5 0 0 1-5-5Z" fill="var(--ill-house-bottom)" stroke="var(--line-1)" />
+    <path d="M45 162h110" stroke="var(--ill-shade)" stroke-width="1.5" />
+    <circle cx="39" cy="270" r="2" fill="none" stroke="var(--fg-4)" />
+    <circle cx="161" cy="270" r="2" fill="none" stroke="var(--fg-4)" />
+    <g clip-path="url(#sim-window)">
+      <path :d="spring" fill="none" stroke="url(#sim-spring)" stroke-width="2.4" stroke-linejoin="round" />
     </g>
 
-    <!-- moving part: keycap + stem + magnet -->
+    <!-- top housing with stem slot -->
+    <path d="M38 118h124l10 34H28Z" fill="url(#sim-house)" stroke="var(--line-2)" />
+    <path d="M38 118h124l10 34" fill="none" stroke="var(--ill-hi)" stroke-opacity=".75" stroke-width="1.2" />
+    <rect x="85" y="116" width="30" height="38" rx="3" fill="var(--ill-house-bottom)" />
+
+    <!-- Hall field -->
+    <g class="sim__field" :style="{ opacity: field }">
+      <path :d="`M86 ${234 + d} C 62 ${260 + d / 2}, 62 284, 92 288`" />
+      <path :d="`M114 ${234 + d} C 138 ${260 + d / 2}, 138 284, 108 288`" />
+    </g>
+
+    <!-- moving part: stem, magnet and keycap -->
     <g :transform="`translate(0 ${d})`">
-      <rect x="91" y="84" width="18" height="118" rx="3" fill="var(--ill-stem)" />
-      <rect x="84" y="200" width="32" height="16" rx="3" class="sim__magnet" />
-      <path d="M84 208 h32" stroke="var(--ill-shade)" />
+      <rect x="88" y="114" width="24" height="104" rx="3.5" fill="url(#sim-stem)" stroke="var(--line-2)" stroke-width="1.2" />
+      <path d="M94 120v92" stroke="var(--ill-hi)" stroke-width="1.4" stroke-linecap="round" />
+      <rect x="82" y="216" width="36" height="16" rx="3" class="sim__magnet" />
+      <path d="M86 220h28" stroke-width="1.6" stroke-linecap="round" class="sim__magline" />
       <path
         class="sim__cap"
-        d="M22 34 a9 9 0 0 1 9 -9 h138 a9 9 0 0 1 9 9 l-5 44 a7 7 0 0 1 -7 6 h-132 a7 7 0 0 1 -7 -6 z"
+        d="M24 116q-6 0-4.8-7L30 58q1.4-6 7-6h126q5.6 0 7 6l10.8 51q1.2 7-4.8 7Z"
         fill="url(#sim-cap)"
       />
-      <path d="M34 30 h132" stroke="var(--ill-hi)" stroke-width="2" stroke-linecap="round" />
+      <path d="M38 61q.4-4 4.6-4h114.8q4.2 0 4.6 4l5 36q.4 4-3.8 4H36.8q-4.2 0-3.8-4Z" fill="url(#sim-capface)" stroke="var(--ill-edge)" stroke-width="1" />
+      <path d="M44 59h112" stroke="var(--ill-hi)" stroke-width="2" stroke-linecap="round" />
+      <path d="M24 113.5h152" stroke="var(--ill-shade)" stroke-width="2" stroke-linecap="round" opacity=".55" />
+      <path d="M21 108 30 60M179 108 170 60" stroke="var(--ill-shade)" stroke-width="1.4" stroke-linecap="round" opacity=".35" />
     </g>
-    <!-- top housing over the stem (cut-away: stem shows through the slot) -->
-    <path d="M40 118 h120 l10 34 h-140 z" fill="url(#sim-house)" stroke="var(--line-2)" />
-    <rect x="89" y="118" width="22" height="34" fill="var(--bg-1)" opacity=".55" />
-    <rect x="91" :y="Math.max(118, 84 + d)" width="18" :height="152 - Math.max(118, 84 + d)" rx="1" fill="var(--ill-stem)" />
 
     <!-- divider -->
     <path d="M204 20 V360" stroke="var(--line-1)" />
@@ -186,6 +238,8 @@ const field = computed(() => 0.12 + ratio.value * 0.7);
 .sim--on .sim__cap { stroke: var(--m-actuation); }
 .sim__magnet { fill: var(--fg-4); transition: fill var(--t-fast) var(--ease); }
 .sim--on .sim__magnet { fill: var(--m-actuation); }
+.sim__magline { stroke: var(--fg-3); transition: stroke var(--t-fast) var(--ease); }
+.sim--on .sim__magline { stroke: var(--m-actuation); }
 .sim__sensor { fill: var(--fg-4); transition: fill var(--t-fast) var(--ease); }
 .sim--on .sim__sensor { fill: var(--m-actuation); }
 .sim__field path { fill: none; stroke: var(--m-actuation); stroke-width: 1; stroke-dasharray: 3 3; }

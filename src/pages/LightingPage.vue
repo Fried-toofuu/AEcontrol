@@ -792,11 +792,11 @@ const showsAlt = computed(() => (['lighting.showsLive', 'lighting.showsSim', 'li
 </script>
 
 <template>
-  <PageLayout :title="t('page.lighting')">
+  <PageLayout class="lighting-page" :title="t('page.lighting')">
     <div class="wb" :class="{ 'wb--generic': isGeneric }">
       <p v-if="readOnly && !isGeneric" class="lighting-notice" role="status">{{ t('lighting.readOnly') }}</p>
 
-      <div class="wb__preview" data-testid="rgb-preview-layout">
+      <div class="wb__preview kb-pin" data-testid="rgb-preview-layout">
         <aside class="wb__areas" :aria-label="t('lighting.tabsLabel')">
           <span class="wb__area-label">{{ locale === 'vi' ? 'Vùng đèn' : 'Areas' }}</span>
         <div v-if="tabItems.length" class="tabs" role="tablist" :aria-label="t('lighting.tabsLabel')" @keydown="onTabKey">
@@ -871,6 +871,7 @@ const showsAlt = computed(() => (['lighting.showsLive', 'lighting.showsSim', 'li
 
         </div>
       </div>
+      <div class="wb__scroll">
       <div v-if="isGeneric && ready && genericStripLines.length" class="lighting-meta-list">
         <p v-for="s in genericStripLines" :key="s.id" class="lighting-meta-line" data-testid="generic-strip-line">
           {{ t('mkb.light.strip', { n: s.cols }) }}
@@ -1174,6 +1175,7 @@ const showsAlt = computed(() => (['lighting.showsLive', 'lighting.showsSim', 'li
           … {{ t('mkb.common.unknown') }}
         </p>
       </div>
+      </div>
     </div>
 
     <Dialog
@@ -1192,16 +1194,21 @@ const showsAlt = computed(() => (['lighting.showsLive', 'lighting.showsSim', 'li
 </template>
 
 <style scoped>
-/* Accepted RGB composition uses the available workspace, independent of shell width. */
-.wb { container: rgb-workspace / inline-size; }
-.wb__preview { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: var(--s-5); align-items: center; }
+/* Fixed keyboard preview + inner scroll; the effects and colours move under their own pane. */
+.lighting-page { height: 100%; min-height: 0; overflow: hidden; }
+.lighting-page :deep(.page__panels) { flex: 1; min-height: 0; }
+.wb { container: rgb-workspace / inline-size; display: flex; flex-direction: column; height: 100%; min-height: 0; overflow: hidden; }
+.wb__preview { flex: none; }
+.wb__scroll { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: var(--s-8); scrollbar-gutter: stable; }
+.wb__preview { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: var(--s-5); align-items: center; padding-inline: var(--s-6); }
+.legend { width: 100%; max-width: calc(var(--kb-max) + 124px + var(--s-5)); margin-inline: auto; }
 .wb__areas { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; }
 .wb__area-label { font-size: var(--fs-label); color: var(--fg-2); text-transform: uppercase; }
 .wb__areas .tabs { flex-direction: column; padding: 0; border: 0; background: transparent; gap: var(--s-2); }
 .wb__areas .tabs__opt { justify-content: flex-start; height: auto; min-height: 40px; padding: var(--s-2); white-space: normal; text-align: left; background: var(--bg-3); }
 .wb__areas .tabs__opt svg { flex: none; }
 .wb__keyboard-slot { min-width: 0; padding: 12px; }
-.wb .wb__board { width: 100%; max-width: none; margin: 0; }
+.wb .wb__board { width: 100%; max-width: var(--kb-max); margin: 0 auto; }
 .wb__board :deep(.kb:not(.kb--generic)) { width: 100%; }
 .wb__heading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); margin-block: var(--s-2); }
 .wb__heading h2 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.2; }
@@ -1228,15 +1235,17 @@ const showsAlt = computed(() => (['lighting.showsLive', 'lighting.showsSim', 'li
 .wb .sb { flex-wrap: wrap; }
 .wb .sb__actions { flex-wrap: wrap; flex: 1 1 auto; }
 @container rgb-workspace (max-width: 780px) {
-  .wb__preview { grid-template-columns: 108px minmax(0, 1fr); gap: var(--s-2); }
   .wb .dock:not(.dock--skel) { grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.6fr); }
   .wb .rgb-effects .col--tune .col__body { grid-template-columns: minmax(0, 1fr); }
   .wb .rgb-effects .fx__grid--lite { grid-template-columns: minmax(0, 1fr); }
 }
-@container rgb-workspace (max-width: 580px) {
-  .wb__preview { grid-template-columns: minmax(0, 1fr); }
+@container rgb-workspace (max-width: 1200px) {
+  .wb__preview { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
   .wb__areas .tabs { flex-direction: row; flex-wrap: wrap; }
   .wb__areas .tabs__opt { flex: 1 1 auto; }
+  .legend { max-width: var(--kb-max); }
+}
+@container rgb-workspace (max-width: 580px) {
   .wb .dock:not(.dock--skel) { grid-template-columns: minmax(0, 1fr); }
   .wb__heading .wb__bar { justify-content: flex-start; }
   .wb__group { flex-wrap: wrap; min-width: 0; white-space: normal; }
@@ -1320,11 +1329,8 @@ const showsAlt = computed(() => (['lighting.showsLive', 'lighting.showsSim', 'li
   font-size: var(--fs-label);
 }
 
-/* The board takes the same widths as every page's keyboard; the ring's dots hang 12px beyond the frame. */
-.wb__board { position: relative; width: 100%; max-width: 900px; margin: 12px auto 14px; }
-@media (min-width: 1600px) {
-  .wb__board { max-width: 1100px; }
-}
+/* The board takes the same width as every page's keyboard; the ring's dots hang 12px beyond the frame. */
+.wb__board { position: relative; width: 100%; max-width: var(--kb-max); margin: 12px auto 14px; }
 
 /* Edge strip: 38 LEDs on the frame, centred on its border line, clockwise from the top-left corner. */
 .ring { position: absolute; inset: 0; pointer-events: none; --inset: 18px; }

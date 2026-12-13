@@ -461,7 +461,7 @@ function enterCheck() {
       return;
     }
     const hc = hcRef.value?.$el as HTMLElement | undefined;
-    const scroller = tabEl?.closest<HTMLElement>('.main__scroll');
+    const scroller = hc?.closest<HTMLElement>('.tab-scroll') ?? tabEl?.closest<HTMLElement>('.main__scroll');
     // where the card ends in the page (not on screen): scroll anchoring may move the view while the page settles
     const at = hc ? Math.round(hc.getBoundingClientRect().bottom + (scroller?.scrollTop ?? 0)) : NaN;
     still = at === last ? still + 1 : 0;
@@ -479,6 +479,20 @@ let unmounted = false;
 
 function scrollToCheck() {
   const hc = hcRef.value?.$el as HTMLElement | undefined;
+  const pane = hc?.closest<HTMLElement>('.tab-scroll');
+  if (!hc) return void hcRef.value?.focusTitle();
+  if (pane && pane.getBoundingClientRect().height > 0) {
+    // The board is a fixed header now: only the check card's place in the pane decides the scroll.
+    const view = pane.getBoundingClientRect();
+    const target = Math.max(0, hc.getBoundingClientRect().bottom - view.top + pane.scrollTop - (view.height - 16));
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (Math.abs(target - pane.scrollTop) >= 1) {
+      if (typeof pane.scrollTo === 'function') pane.scrollTo({ top: target, behavior: reduce ? 'auto' : 'smooth' });
+      else pane.scrollTop = target;
+    }
+    hcRef.value?.focusTitle();
+    return;
+  }
   const scroller = tabEl?.closest<HTMLElement>('.main__scroll');
   const board = tabEl?.querySelector<HTMLElement>('.board');
   const top = document.querySelector<HTMLElement>('.top');
@@ -578,7 +592,7 @@ function onTypeKey(e: KeyboardEvent) {
 </script>
 
 <template>
-  <div ref="tabRef" class="testtab">
+  <div ref="tabRef" class="testtab tab-frame">
     <h2 class="sr-only">{{ t('nav.live') }}</h2>
     <TabKeyboard :selection-bar="false" board-class="board">
         <KeyboardView
@@ -636,6 +650,7 @@ function onTypeKey(e: KeyboardEvent) {
       </template>
     </TabKeyboard>
 
+    <div class="tab-scroll">
     <p v-if="!view.touched && !live.noAnswer" class="start" aria-live="polite">
       <span class="start__dot" />
       {{ device.demo && !isGeneric && demoKeys ? t('live.startHintDemo') : t('live.startHint') }}
@@ -778,13 +793,14 @@ function onTypeKey(e: KeyboardEvent) {
         />
       </Card>
     </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 /* No gap between the blocks, as on the page this tab was (r108): the hint sits right under the keyboard's rows and the
    check row keeps its own 16 px margins, so ?check=1 can show the keyboard and the whole check card together. */
-.testtab { container: key-test-workspace / inline-size; display: flex; flex-direction: column; min-width: 0; }
+.testtab { container: key-test-workspace / inline-size; display: flex; flex-direction: column; min-width: 0; --tab-gap: 0; }
 /* DESIGN E §3.5 (patch 2026-11-14): the keyboard frame is TabKeyboard's (the class `board` stays: the ?check=1 scroll
    measures it). Under it: the keycap legend row, then one row with the follow hint (left, wraps in its own cell) and the
    key-lock banner (right). "Theo dõi phím" and its switches are in the scope line (.ktools, teleported like Travel's chips). */

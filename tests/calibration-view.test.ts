@@ -634,16 +634,15 @@ describe('review D r107', () => {
   it('#44 saving scrolls the whole card into view, by the same rule as Start', async () => {
     const rect = (top: number, height: number) => ({ top, bottom: top + height, height, left: 0, right: 0, width: 0, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-      if (this.classList.contains('main__scroll')) return rect(0, 700);
-      if (this.classList.contains('board')) return rect(300, 336);
+      if (this.classList.contains('tab-scroll')) return rect(0, 700);
       if (this.classList.contains('progress')) return rect(650, 250); // bottom 900, under the 700 px view
       return rect(0, 0);
     });
     await open({ scroller: true });
     const to: number[] = [];
-    (w!.find('.main__scroll').element as HTMLElement).scrollTo = ((o: ScrollToOptions) => { to.push(o.top!); }) as HTMLElement['scrollTo'];
+    (w!.find('.tab-scroll').element as HTMLElement).scrollTo = ((o: ScrollToOptions) => { to.push(o.top!); }) as HTMLElement['scrollTo'];
     await begin();
-    expect(to).toEqual([216]); // card bottom + 16 − 700; the keyboard top would allow 292
+    expect(to).toEqual([216]); // card bottom + 16 − 700: the fixed board does not limit the pane scroll
     await tap(W.id, 3.31);
     await clickFinish();
     await until(() => cal.phase === 'idle');

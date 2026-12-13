@@ -11,7 +11,8 @@ import Card from '../ui/Card.vue';
 import IconButton from '../ui/IconButton.vue';
 import Segmented from '../ui/Segmented.vue';
 import { useToast } from '../ui/toast';
-import { IconAlertOctagon, IconAlertTriangle, IconCircleCheck, IconInfoCircle, IconKeyboard, IconRefresh, IconX } from '@tabler/icons-vue';
+import { IconAlertOctagon, IconAlertTriangle, IconCircleCheck, IconInfoCircle, IconRefresh, IconX } from '@tabler/icons-vue';
+import { NavQuick } from '../icons/NavIcons';
 import { formatMm } from '../ui/NumberField.vue';
 import SwitchCard from '../performance/SwitchCard.vue';
 import SwitchSwatch from '../performance/SwitchSwatch.vue';
@@ -336,7 +337,7 @@ const verifyMm = computed(() => (perf.verify ? mm(perf.verify.rangeUm) : ''));
 </script>
 
 <template>
-  <div class="swtab">
+  <div class="swtab tab-frame">
     <template v-if="isGeneric">
       <TabKeyboard>
         <KeyboardView
@@ -348,6 +349,7 @@ const verifyMm = computed(() => (perf.verify ? mm(perf.verify.rangeUm) : ''));
           selectable
         />
       </TabKeyboard>
+      <div class="tab-scroll">
       <header class="switch-heading"><h2>{{ ft('switches') }}</h2></header>
       <Card v-if="perf.loadError" :title="t('perf.loadFailed')" :subtitle="perf.loadError" data-test="switch-load-error">
         <div><Button :icon="IconRefresh" :loading="perf.loading" @click="perf.load(true)">{{ t('perf.reload') }}</Button></div>
@@ -358,6 +360,7 @@ const verifyMm = computed(() => (perf.verify ? mm(perf.verify.rangeUm) : ''));
         </p>
         <p class="swp__generic-note" data-testid="switch-generic-note">{{ t('mkb.switch.catalogAe64Only') }}</p>
       </Card>
+      </div>
     </template>
     <template v-else>
     <TabKeyboard :shows="shows" :shows-alt="showsAlt">
@@ -378,9 +381,10 @@ const verifyMm = computed(() => (perf.verify ? mm(perf.verify.rangeUm) : ''));
         </template>
       </KeyboardView>
     </TabKeyboard>
+    <div class="tab-scroll">
     <header class="switch-heading">
       <h2>{{ ft('switches') }}</h2>
-      <span class="switch-scope"><IconKeyboard :size="16" stroke-width="1.5" aria-hidden="true" />{{ t('ptab.scopeBoard') }}</span>
+      <span class="switch-scope"><NavQuick :size="16" stroke-width="1.5" aria-hidden="true" />{{ t('ptab.scopeBoard') }}</span>
     </header>
     <!-- the read failed (P3): the same card and "Try again" as the Travel tab, not an empty map -->
     <Card v-if="perf.loadError" :title="t('perf.loadFailed')" :subtitle="perf.loadError" data-test="switch-load-error">
@@ -461,13 +465,14 @@ const verifyMm = computed(() => (perf.verify ? mm(perf.verify.rangeUm) : ''));
         <SwitchCard ref="switchCardRef" :ids="ids" />
       </div>
     </div>
+    </div>
     </template>
   </div>
 </template>
 
 <style scoped>
 /* = PageLayout's gap between its keyboard block and the panels, where this tab used to live */
-.swtab { display: flex; flex-direction: column; gap: var(--s-5); min-width: 0; container: switch-workspace / inline-size; }
+.swtab { display: flex; flex-direction: column; gap: var(--s-5); min-width: 0; container: switch-workspace / inline-size; --tab-gap: var(--s-5); }
 .switch-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3); }
 .switch-heading h2 { margin: 0; font-size: var(--fs-hero); font-weight: var(--weight-heading); line-height: var(--lh-heading); }
 .switch-scope { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-label); color: var(--fg-2); }

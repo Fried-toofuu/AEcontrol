@@ -7,9 +7,9 @@
 import { computed, nextTick, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, watch } from 'vue';
 import type { Component } from 'vue';
 import {
-  IconAlertTriangle, IconArrowBarToUp, IconArrowLeft, IconArrowsLeftRight, IconBolt, IconChevronRight, IconHandClick,
-  IconLock, IconPencil, IconRefresh, IconStairs, IconTimeline, IconToggleRight, IconTrash,
+  IconAlertTriangle, IconArrowLeft, IconArrowsLeftRight, IconChevronRight, IconHandClick, IconLock, IconPencil, IconRefresh, IconTrash,
 } from '@tabler/icons-vue';
+import { AdvDks, AdvEnd, AdvMpt, AdvMt, AdvRs, AdvSocd, AdvTgl, NavAdvanced } from '../icons/NavIcons';
 import type { LegendItem } from '../keyboard/SelectionBar.vue';
 import KeyboardView from '../keyboard/KeyboardView.vue';
 import TabKeyboard from '../keyboard/TabKeyboard.vue';
@@ -45,15 +45,15 @@ const toast = useToast();
 defineOptions({ name: 'AdvancedTab' });
 
 const TYPES: { type: WritableType; icon: Component; desc: MessageKey; keys: MessageKey }[] = [
-  { type: 'DKS', icon: IconTimeline, desc: 'advanced.descDKS', keys: 'advanced.oneKey' },
-  { type: 'MPT', icon: IconStairs, desc: 'advanced.descMPT', keys: 'advanced.oneKey' },
-  { type: 'SOCD', icon: IconArrowsLeftRight, desc: 'advanced.descSOCD', keys: 'advanced.twoKeys' },
-  { type: 'RS', icon: IconBolt, desc: 'advanced.descRS', keys: 'advanced.twoKeys' },
+  { type: 'DKS', icon: AdvDks, desc: 'advanced.descDKS', keys: 'advanced.oneKey' },
+  { type: 'MPT', icon: AdvMpt, desc: 'advanced.descMPT', keys: 'advanced.oneKey' },
+  { type: 'SOCD', icon: AdvSocd, desc: 'advanced.descSOCD', keys: 'advanced.twoKeys' },
+  { type: 'RS', icon: AdvRs, desc: 'advanced.descRS', keys: 'advanced.twoKeys' },
 ];
 // Read-only kinds (listed when the keyboard already has them) need an icon too.
 const ICONS: Record<string, Component> = {
   ...Object.fromEntries(TYPES.map((x) => [x.type, x.icon])),
-  MT: IconHandClick, TGL: IconToggleRight, END: IconArrowBarToUp,
+  MT: AdvMt, TGL: AdvTgl, END: AdvEnd,
 };
 
 const draft = ref<WritableAssignment | null>(null);
@@ -503,7 +503,7 @@ const pair = computed({ get: () => draft.value as SocdAssignment | RsAssignment,
 </script>
 
 <template>
-  <div class="advtab">
+  <div class="advtab tab-frame">
     <TabKeyboard ref="tkEl" :shows="shows">
       <!-- one persistent live region, so the first summary after the hint state is announced too -->
       <span class="sr-only" aria-live="polite">{{ summary?.text ?? '' }}</span>
@@ -516,6 +516,7 @@ const pair = computed({ get: () => draft.value as SocdAssignment | RsAssignment,
       </template>
     </TabKeyboard>
 
+    <div class="tab-scroll">
     <header class="workspace-heading">
       <h2>{{ ft('advanced') }}</h2>
       <span v-if="draft" class="draft-state" :class="{ 'draft-state--dirty': dirty }" role="status">{{ wt(dirty ? 'draftDirty' : 'draftClean') }}</span>
@@ -613,13 +614,13 @@ const pair = computed({ get: () => draft.value as SocdAssignment | RsAssignment,
         </div>
         <div class="cfg" tabindex="0" role="region" :aria-label="t('advanced.configured')">
         <div v-if="!adv.assignments.length" class="empty">
-          <IconTimeline :size="28" stroke-width="1.4" aria-hidden="true" />
+          <NavAdvanced :size="28" stroke-width="1.4" aria-hidden="true" />
           <p>{{ t('advanced.none') }}</p>
           <p v-if="!isGeneric" class="muted">{{ t('advanced.noneHint') }}</p>
         </div>
         <ul v-else class="list">
           <li v-for="a in adv.assignments" :key="`${a.type}:${a.keys.join(',')}`" class="item" :data-item="`${a.type === 'READONLY' ? a.record.type : a.type}:${[...a.keys].sort((x, y) => x - y).join(',')}`" :class="{ 'item--hl': highlighted.has(a) }" :style="kindStyle(a.type === 'READONLY' ? a.record.type : a.type)">
-            <span class="item__icon"><component :is="ICONS[a.type === 'READONLY' ? a.record.type : a.type] ?? IconTimeline" :size="18" stroke-width="1.6" /></span>
+            <span class="item__icon"><component :is="ICONS[a.type === 'READONLY' ? a.record.type : a.type] ?? NavAdvanced" :size="18" stroke-width="1.6" /></span>
             <button type="button" class="item__main" :disabled="ro || a.type === 'READONLY'" @click="edit(a)">
               <span class="item__top">
                 <span class="item__type">{{ shortOf(a) }}</span>
@@ -653,12 +654,13 @@ const pair = computed({ get: () => draft.value as SocdAssignment | RsAssignment,
         <Button variant="danger" @click="confirmDiscard">{{ t('advanced.discardDo') }}</Button>
       </template>
     </Dialog>
+    </div>
   </div>
 </template>
 
 <style scoped>
 /* = PageLayout's gap between its keyboard block and the panels, where this tab used to live */
-.advtab { display: flex; flex-direction: column; gap: var(--s-5); min-width: 0; container: advanced-workspace / inline-size; }
+.advtab { display: flex; flex-direction: column; gap: var(--s-5); min-width: 0; container: advanced-workspace / inline-size; --tab-gap: var(--s-5); }
 .workspace-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3); }
 .workspace-heading h2 { margin: 0; font-size: var(--fs-hero); font-weight: var(--weight-heading); line-height: var(--lh-heading); }
 .draft-state { padding: var(--s-1) var(--s-3); border: 1px solid var(--line-2); border-radius: var(--r-control); color: var(--fg-2); font-size: var(--fs-label); }

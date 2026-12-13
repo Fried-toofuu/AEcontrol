@@ -7,9 +7,9 @@ import { computed, defineAsyncComponent, inject, onBeforeUnmount, provide, ref, 
 import type { Component } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import type { RouteLocationNormalized } from 'vue-router';
-import { IconActivity, IconAdjustmentsHorizontal, IconBolt, IconLock, IconTarget } from '@tabler/icons-vue';
+import { IconLock } from '@tabler/icons-vue';
 import PageLayout from '../components/shell/PageLayout.vue';
-import IconSwitch from '../components/ui/IconSwitch.vue';
+import { NavActuation, NavAdvanced, NavCalibration, NavSwitch, NavTest } from '../components/icons/NavIcons';
 import TravelTab from '../components/performance/TravelTab.vue';
 import { PTAB_TOOLS } from '../components/performance/tabTools';
 import { captureTravelNavigation, navigateTravel, TRAVEL_VIEW, type TravelMetric } from '../components/performance/travel-view';
@@ -62,11 +62,11 @@ const calBusy = computed(() => cal.holdsWindow);
 
 type Scope = 'profile' | 'board' | 'read';
 const TABS: { id: PerfTab; title: MessageKey; sub: MessageKey; icon: Component; tone: string; scope: Scope }[] = [
-  { id: 'travel', title: 'ptab.travel', sub: 'ptab.travelSub', icon: IconAdjustmentsHorizontal, tone: 'var(--f-performance)', scope: 'profile' },
-  { id: 'advanced', title: 'page.advanced', sub: 'ptab.advancedSub', icon: IconBolt, tone: 'var(--f-advanced)', scope: 'profile' },
-  { id: 'switch', title: 'swp.tabSwitch', sub: 'swp.tabSwitchSub', icon: IconSwitch, tone: 'var(--f-switch)', scope: 'board' },
-  { id: 'calibration', title: 'swp.tabCalibration', sub: 'swp.tabCalibrationSub', icon: IconTarget, tone: 'var(--f-calibration)', scope: 'board' },
-  { id: 'test', title: 'ptab.test', sub: 'ptab.testSub', icon: IconActivity, tone: 'var(--f-live)', scope: 'read' },
+  { id: 'travel', title: 'ptab.travel', sub: 'ptab.travelSub', icon: NavActuation, tone: 'var(--f-performance)', scope: 'profile' },
+  { id: 'advanced', title: 'page.advanced', sub: 'ptab.advancedSub', icon: NavAdvanced, tone: 'var(--f-advanced)', scope: 'profile' },
+  { id: 'switch', title: 'swp.tabSwitch', sub: 'swp.tabSwitchSub', icon: NavSwitch, tone: 'var(--f-switch)', scope: 'board' },
+  { id: 'calibration', title: 'swp.tabCalibration', sub: 'swp.tabCalibrationSub', icon: NavCalibration, tone: 'var(--f-calibration)', scope: 'board' },
+  { id: 'test', title: 'ptab.test', sub: 'ptab.testSub', icon: NavTest, tone: 'var(--f-live)', scope: 'read' },
 ];
 const visibleTabs = computed(() => (isGeneric.value ? TABS.filter((x) => x.id !== 'calibration') : TABS));
 const profileName = computed(() => (profilesUnknown.value ? t('mkb.common.unknown') : device.profileNames[device.activeProfile] ?? ''));
@@ -112,21 +112,30 @@ onBeforeUnmount(offGate);
 </script>
 
 <template>
-  <PageLayout :title="pageTitle" :doc-title="pageDocTitle">
+  <PageLayout class="perf-page" :title="pageTitle" :doc-title="pageDocTitle">
     <template v-if="tab === 'test'" #toolbar>
       <div class="ph"><div ref="toolsEl" class="ph__tools" /></div>
     </template>
-    <p v-if="calBusy" class="ph__lock" role="status"><IconLock :size="15" aria-hidden="true" />{{ t('ptab.locked') }}</p>
-    <p v-for="item in tabItems" :id="`ptab-${item.id}-d`" :key="item.id" class="sr-only">{{ `${item.sub}. ${item.scope}.` }}</p>
-    <div id="ptab-panel" :data-workspace="tab" :role="isTravel ? undefined : 'region'" :aria-label="isTravel ? undefined : pageTitle" :aria-describedby="isTravel ? undefined : `ptab-${tab}-d`">
-      <KeepAlive :include="KEPT">
-        <component :is="TAB_COMPONENT[tab]" :key="tab" ref="cur" />
-      </KeepAlive>
+    <div class="perf-wrap">
+      <p v-if="calBusy" class="ph__lock" role="status"><IconLock :size="15" aria-hidden="true" />{{ t('ptab.locked') }}</p>
+      <p v-for="item in tabItems" :id="`ptab-${item.id}-d`" :key="item.id" class="sr-only">{{ `${item.sub}. ${item.scope}.` }}</p>
+      <div id="ptab-panel" :data-workspace="tab" :role="isTravel ? undefined : 'region'" :aria-label="isTravel ? undefined : pageTitle" :aria-describedby="isTravel ? undefined : `ptab-${tab}-d`">
+        <KeepAlive :include="KEPT">
+          <component :is="TAB_COMPONENT[tab]" :key="tab" ref="cur" />
+        </KeepAlive>
+      </div>
     </div>
   </PageLayout>
 </template>
 
 <style scoped>
+/* Fixed keyboard header + inner scroll: the tab body scrolls under its own pane, not over the board. */
+.perf-page { height: 100%; min-height: 0; overflow: hidden; }
+.perf-page :deep(.page__panels) { flex: 1; min-height: 0; }
+.perf-wrap { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+.perf-wrap #ptab-panel { flex: 1; min-height: 0; display: flex; }
+.perf-wrap #ptab-panel > :deep(*) { flex: 1; min-height: 0; }
+
 /* E4 (DESIGN E §3.2, §3.4): the tab row, then the scope line (scope + description left, the open tab's view tools right).
    Same height in every tab, so the keyboard below never moves. */
 .ph { container-type: inline-size; display: flex; flex-direction: column; gap: var(--s-3); width: 100%; }

@@ -9,9 +9,11 @@ import type { Component } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import type { RouteLocationRaw } from 'vue-router';
 import {
-  IconActivity, IconAdjustmentsHorizontal, IconAlertOctagon, IconAlertTriangle, IconArrowRight, IconBolt, IconBulb,
-  IconCircleCheck, IconInfoCircle, IconKeyboard, IconListDetails, IconRefresh, IconSettings, IconStack2, IconTarget,
+  IconAlertOctagon, IconAlertTriangle, IconArrowRight, IconCircleCheck, IconInfoCircle, IconRefresh, IconSettings,
 } from '@tabler/icons-vue';
+import {
+  NavActuation, NavCalibration, NavMacro, NavProfiles, NavRapid, NavRemap, NavRgb, NavTest,
+} from '../components/icons/NavIcons';
 import PageLayout from '../components/shell/PageLayout.vue';
 import KeyboardView from '../components/keyboard/KeyboardView.vue';
 import SelectionLegend from '../components/keyboard/SelectionLegend.vue';
@@ -165,13 +167,13 @@ function discard(): void { sel.clear(); }
 // ----- shortcuts (§3.8): the same icon and tone as the page's sidebar item / tab
 const SHORTCUTS = computed(() => {
   const all: { to: RouteLocationRaw; icon: Component; tone: string; name: MessageKey; desc: MessageKey }[] = [
-    { to: '/performance', icon: IconAdjustmentsHorizontal, tone: 'var(--f-performance)', name: 'page.performance', desc: 'ov.dPerformance' },
-    { to: '/keymap', icon: IconKeyboard, tone: 'var(--f-keymap)', name: 'page.keymap', desc: 'ov.dKeymap' },
-    { to: '/lighting', icon: IconBulb, tone: 'var(--f-lighting)', name: 'page.lighting', desc: 'ov.dLighting' },
-    { to: '/macro', icon: IconListDetails, tone: 'var(--f-macro)', name: 'page.macro', desc: 'ov.dMacro' },
-    { to: { path: '/performance', query: { tab: 'test' } }, icon: IconActivity, tone: 'var(--f-live)', name: 'ptab.test', desc: 'ov.dTest' },
-    { to: CALIBRATION, icon: IconTarget, tone: 'var(--f-calibration)', name: 'swp.tabCalibration', desc: 'ov.dCalibration' },
-    { to: PROFILES, icon: IconStack2, tone: 'var(--f-profiles)', name: 'page.profiles', desc: 'ov.dProfiles' },
+    { to: '/performance', icon: NavActuation, tone: 'var(--f-performance)', name: 'page.performance', desc: 'ov.dPerformance' },
+    { to: '/keymap', icon: NavRemap, tone: 'var(--f-keymap)', name: 'page.keymap', desc: 'ov.dKeymap' },
+    { to: '/lighting', icon: NavRgb, tone: 'var(--f-lighting)', name: 'page.lighting', desc: 'ov.dLighting' },
+    { to: '/macro', icon: NavMacro, tone: 'var(--f-macro)', name: 'page.macro', desc: 'ov.dMacro' },
+    { to: { path: '/performance', query: { tab: 'test' } }, icon: NavTest, tone: 'var(--f-live)', name: 'ptab.test', desc: 'ov.dTest' },
+    { to: CALIBRATION, icon: NavCalibration, tone: 'var(--f-calibration)', name: 'swp.tabCalibration', desc: 'ov.dCalibration' },
+    { to: PROFILES, icon: NavProfiles, tone: 'var(--f-profiles)', name: 'page.profiles', desc: 'ov.dProfiles' },
     { to: '/settings', icon: IconSettings, tone: 'var(--f-settings)', name: 'page.settings', desc: 'ov.dSettings' },
   ];
   return all.filter((s) => (hasProfiles || s.to !== PROFILES) && (!isGeneric.value || s.to !== CALIBRATION));
@@ -212,9 +214,9 @@ const genericSub = computed(() => (isGeneric.value && device.info
 </script>
 
 <template>
-  <PageLayout :title="ft('quick')">
+  <PageLayout class="qk-page" :title="ft('quick')">
     <div class="qk">
-      <section class="qk__board" aria-labelledby="qk-board-title" :aria-busy="perf.loading || undefined">
+      <section class="qk__board kb-pin" aria-labelledby="qk-board-title" :aria-busy="perf.loading || undefined">
         <span id="qk-board-title" class="sr-only">{{ ft('quick') }}</span>
         <p v-if="genericSub" class="qk__identity">
           <span class="qk__dot" aria-hidden="true" />
@@ -248,6 +250,7 @@ const genericSub = computed(() => (isGeneric.value && device.info
         </template>
       </section>
 
+      <div class="qk__scroll">
       <div class="qk__head">
         <div class="qk__titles">
           <h2 class="qk__title">{{ ft('quick') }}</h2>
@@ -501,7 +504,7 @@ const genericSub = computed(() => (isGeneric.value && device.info
 
       <ul class="ovs" :aria-label="t('ov.stats')">
         <li>
-          <StatTile :to="hasProfiles ? PROFILES : undefined" :icon="IconStack2" :label="t('ov.statProfile')">
+          <StatTile :to="hasProfiles ? PROFILES : undefined" :icon="NavProfiles" :label="t('ov.statProfile')">
             <template #value>
               <span v-if="profilesUnknown" class="ovs__value ovs__value--wait">{{ t('mkb.common.unknown') }}</span>
               <span v-else class="ovs__value">
@@ -515,7 +518,7 @@ const genericSub = computed(() => (isGeneric.value && device.info
           </StatTile>
         </li>
         <li>
-          <StatTile :icon="IconAdjustmentsHorizontal" :label="t('ov.statActuation')">
+          <StatTile :icon="NavActuation" :label="t('ov.statActuation')">
             <template #value>
               <span v-if="actValue" class="ovs__value num">{{ actValue }}</span>
               <span v-else class="ovs__value ovs__value--wait">—</span>
@@ -526,7 +529,7 @@ const genericSub = computed(() => (isGeneric.value && device.info
           </StatTile>
         </li>
         <li>
-          <StatTile :icon="IconBolt" :label="t('ov.statRt')">
+          <StatTile :icon="NavRapid" :label="t('ov.statRt')">
             <template #value>
               <span v-if="loaded" class="ovs__value num">
                 <span aria-hidden="true">{{ t('ov.rtKeys', { n: rt, total }) }}</span>
@@ -541,7 +544,7 @@ const genericSub = computed(() => (isGeneric.value && device.info
           </StatTile>
         </li>
         <li v-if="!isGeneric">
-          <StatTile :to="CALIBRATION" :icon="IconTarget" :label="t('swp.tabCalibration')">
+          <StatTile :to="CALIBRATION" :icon="NavCalibration" :label="t('swp.tabCalibration')">
             <template #value>
               <span v-if="loaded" class="ovs__value">
                 <IconAlertTriangle v-if="perf.needsCal.length" class="ovs__state ovs__state--warn" :size="20" stroke-width="2" aria-hidden="true" />
@@ -584,14 +587,18 @@ const genericSub = computed(() => (isGeneric.value && device.info
         </dl>
         <RouterLink class="ovd__more" to="/diagnostics">{{ t('page.diagnostics') }}<IconArrowRight :size="15" stroke-width="1.75" aria-hidden="true" /></RouterLink>
       </section>
+      </div>
     </div>
   </PageLayout>
 </template>
 
 <style scoped>
-.qk { display: flex; flex-direction: column; gap: var(--panel-gap); width: 100%; container-type: inline-size; }
-/* the board keeps the reference's centred band; the workspace panels use the full page width (R2 3-up at desktop) */
-.qk__board { max-width: 760px; margin: 0 auto; width: 100%; }
+.qk-page { height: 100%; min-height: 0; overflow: hidden; }
+.qk-page :deep(.page__panels) { flex: 1; min-height: 0; }
+.qk { display: flex; flex-direction: column; gap: var(--panel-gap); width: 100%; height: 100%; min-height: 0; overflow: hidden; container-type: inline-size; }
+.qk__scroll { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--panel-gap); padding-bottom: var(--s-8); scrollbar-gutter: stable; }
+/* one board band for every keyboard tab; the workspace panels use the full page width (R2 3-up at desktop) */
+.qk__board { max-width: var(--kb-max); margin: 0 auto; width: 100%; }
 .qk__identity { display: flex; align-items: center; flex-wrap: wrap; gap: 2px var(--s-2); margin: 0 0 var(--s-2); font-size: var(--fs-label); color: var(--fg-2); }
 .qk__identity--sr { position: absolute; }
 .qk__dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); margin-right: 2px; }

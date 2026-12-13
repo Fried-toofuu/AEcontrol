@@ -349,7 +349,8 @@ function doRestoreDefault() {
 
 <style scoped>
 .remap-page { container: remap / inline-size; }
-.remap-page :deep(.page__kbrow) { flex-direction: row-reverse; align-items: center; gap: var(--s-7); }
+.remap-page :deep(.page__kbrow) { width: 100%; flex-direction: row-reverse; align-items: center; gap: var(--s-7); max-width: calc(var(--kb-max) + 124px + var(--s-7)); margin-inline: auto; }
+.remap-page :deep(.page__bar) { max-width: calc(var(--kb-max) + 124px + var(--s-7)); }
 .remap-page :deep(.page__aside) { width: 124px; flex-direction: column; }
 .remap-page :deep(.page__board) { width: auto; flex: 1; }
 .remap-page :deep(.page__board .kb:not(.kb--generic)) { width: 100%; }
@@ -518,12 +519,15 @@ function doRestoreDefault() {
   .remap-page :deep(.page__aside) { width: 104px; }
   .km-workspace { grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr); }
 }
-@container remap (max-width: 580px) {
-  .remap-page :deep(.page__kbrow) { flex-direction: column-reverse; align-items: stretch; }
+@container remap (max-width: 1200px) {
+  .remap-page :deep(.page__kbrow) { width: 100%; flex-direction: column-reverse; align-items: stretch; max-width: var(--kb-max); }
+  .remap-page :deep(.page__bar) { max-width: var(--kb-max); }
   .remap-page :deep(.page__board) { width: 100%; }
   .remap-page :deep(.page__aside) { width: auto; }
   .kaside__layers { flex-direction: row; }
   .kaside__layers :deep(.seg__opt) { width: auto; flex: 1; text-align: center; padding-inline: var(--s-2); }
+}
+@container remap (max-width: 580px) {
   .km-workspace { grid-template-columns: minmax(0, 1fr); }
 }
 </style>

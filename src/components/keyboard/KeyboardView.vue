@@ -403,10 +403,7 @@ const tabStop = computed(() => focusId.value ?? sel.focused ?? props.keys[0]?.id
   user-select: none;
   touch-action: none;
 }
-.kb:not(.kb--generic) { width: 90%; margin-inline: auto; padding: var(--s-2) var(--s-2) var(--s-7); }
-@media (min-width: 1101px) {
-  .kb:not(.kb--generic) { width: 80%; }
-}
+.kb:not(.kb--generic) { width: 100%; margin-inline: auto; padding: var(--s-2) var(--s-2) var(--s-7); }
 .kb:not(.kb--generic)::after {
   content: 'AE64';
   position: absolute;

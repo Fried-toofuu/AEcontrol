@@ -20,19 +20,21 @@ withDefaults(defineProps<{
 </script>
 
 <template>
-  <section class="tk">
+  <section class="tk kb-pin">
     <div class="tk__board" :class="boardClass"><slot /></div>
-    <SelectionBar v-if="selectionBar" :shows="shows" :shows-alt="showsAlt" :hint="hint" :tip="tip">
-      <template v-if="$slots.lead" #lead><slot name="lead" /></template>
-      <template v-if="$slots.leadWidest" #leadWidest><slot name="leadWidest" /></template>
-      <template v-if="$slots.detail" #detail><slot name="detail" /></template>
-    </SelectionBar>
-    <slot name="below" />
+    <div v-if="selectionBar" class="tk__bar">
+      <SelectionBar :shows="shows" :shows-alt="showsAlt" :hint="hint" :tip="tip">
+        <template v-if="$slots.lead" #lead><slot name="lead" /></template>
+        <template v-if="$slots.leadWidest" #leadWidest><slot name="leadWidest" /></template>
+        <template v-if="$slots.detail" #detail><slot name="detail" /></template>
+      </SelectionBar>
+    </div>
+    <div v-if="$slots.below" class="tk__below"><slot name="below" /></div>
   </section>
 </template>
 
 <style scoped>
 .tk { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-3); }
-.tk__board { flex: none; width: 100%; max-width: 940px; margin-left: auto; margin-right: auto; }
-@media (min-width: 1600px) { .tk__board { max-width: 1100px; } }
+.tk__board { flex: none; width: 100%; max-width: var(--kb-max); margin-left: auto; margin-right: auto; }
+.tk__bar, .tk__below { width: 100%; max-width: var(--kb-max); margin-inline: auto; }
 </style>

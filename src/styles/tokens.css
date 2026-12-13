@@ -64,6 +64,10 @@
   }
 }
 
+/* One board width for every page/tab that shows the keyboard. */
+:root { --kb-max: 940px; }
+@media (min-width: 1600px) { :root { --kb-max: 1100px; } }
+
 :root {
   /* SwitchSwatch housing: always dark, so pale stem colours (#fff, #eaeaea, #f0f6bb) stay visible. */
   --swatch-housing: var(--bg-1);
