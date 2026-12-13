@@ -296,9 +296,9 @@ async function toggleContext(): Promise<void> {
 .side__identity { margin-top: auto; padding-top: 8px; font-size: 12px; color: var(--fg-3); }
 .side--compact .side__identity { font-size: 9px; text-align: center; }
 @media (min-width: 700px) {
-  .side--reference { width: 360px; }
-  .side--reference.side--compact { width: 160px; }
-  .side__context { position: static; flex: 1; margin: 16px 0 16px 16px; box-shadow: none; }
+  .side--reference { width: 376px; }
+  .side--reference.side--compact { width: 176px; }
+  .side__context { position: static; flex: 1; margin: 16px; box-shadow: none; }
   .side--compact .side__context { display: flex; }
 }
 </style>

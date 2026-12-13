@@ -2,7 +2,7 @@
 // Kiểm tra phím (the Key test tab of the Performance page, DESIGN E §3.6; was Đo hành trình, DESIGN §7): press a real
 // key and watch the switch move against the trigger points from the key's settings. Polling lives in stores/live.ts; this
 // tab renders from one rAF loop. Not kept alive: leaving the tab unmounts it and stops the polling, as leaving the page did.
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from 'vue';
 import type { Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import {
@@ -11,7 +11,6 @@ import {
 } from '@tabler/icons-vue';
 import KeyboardView from '../keyboard/KeyboardView.vue';
 import TabKeyboard from '../keyboard/TabKeyboard.vue';
-import { PTAB_TOOLS } from '../performance/tabTools';
 import SwitchSim from './SwitchSim.vue';
 import TravelGraph from './TravelGraph.vue';
 import HealthCheck from './HealthCheck.vue';
@@ -422,11 +421,8 @@ const lockTextId = useId();
 const lockHintId = useId();
 const colorHintId = useId();
 const followId = useId();
-// "Theo dõi phím" and its switches are view tools: on the right of the page's scope line, as Travel's chips (DESIGN E §3.5,
-// patch 2026-11-14). Under the keyboard only the hint + key-lock row stays, so ?check=1 still shows the whole check card.
-const toolsEl = inject(PTAB_TOOLS, ref(null));
-/** Mounted (this tab is not kept alive): the tools are in the scope line. */
-const active = ref(false);
+// "Theo dõi phím" and its switches sit at the top of the tab's scroll body; the hint and key-lock row stay
+// under the keyboard, so the fixed header keeps as much room as possible for the menu below.
 
 // ----- ?check=1: open straight on the key check
 const hcRef = ref<InstanceType<typeof HealthCheck> | null>(null);
@@ -522,7 +518,6 @@ function clearGraph() {
 // ----- lifecycle
 let offProfile: (() => void) | null = null;
 onMounted(() => {
-  active.value = true;
   const q = Number(route.query.key);
   if (route.query.key !== undefined && Number.isInteger(q) && device.keys[q]) sel.select(q);
   syncFocusFromSelection();
@@ -547,7 +542,6 @@ onMounted(() => {
   if (route.query.check === '1') enterCheck();
 });
 onBeforeUnmount(() => {
-  active.value = false;
   pageEl?.removeEventListener('keydown', onControlKey, true);
   live.suspendFollow(false);
   live.stop();
@@ -632,25 +626,23 @@ function onTypeKey(e: KeyboardEvent) {
           <span class="klock__live" aria-live="polite">{{ lockSay }}</span>
         </div>
       </div>
-      <Teleport v-if="active" defer :to="toolsEl" :disabled="!toolsEl">
-        <div class="ktools">
-          <span :id="followId" class="micro">{{ t('live.follow') }}</span>
-          <Segmented
-            :model-value="live.follow ? 'auto' : 'pin'"
-            :options="followOptions"
-            :label="t('live.follow')"
-            :labelledby="followId"
-            size="sm"
-            @update:model-value="setFollow"
-          />
-          <Switch v-if="!live.follow" v-model="live.allKeys" class="toggle" :label="t('live.allKeys')" :title="t('live.allKeysHint')" />
-          <Switch v-if="device.demo && !isGeneric" v-model="demoKeys" class="toggle" :label="t('live.demoKeys')" :title="t('live.demoKeysHint')" />
-        </div>
-      </Teleport>
       </template>
     </TabKeyboard>
 
     <div class="tab-scroll">
+    <div class="ktools ktools--body">
+      <span :id="followId" class="micro">{{ t('live.follow') }}</span>
+      <Segmented
+        :model-value="live.follow ? 'auto' : 'pin'"
+        :options="followOptions"
+        :label="t('live.follow')"
+        :labelledby="followId"
+        size="sm"
+        @update:model-value="setFollow"
+      />
+      <Switch v-if="!live.follow" v-model="live.allKeys" class="toggle" :label="t('live.allKeys')" :title="t('live.allKeysHint')" />
+      <Switch v-if="device.demo && !isGeneric" v-model="demoKeys" class="toggle" :label="t('live.demoKeys')" :title="t('live.demoKeysHint')" />
+    </div>
     <p v-if="!view.touched && !live.noAnswer" class="start" aria-live="polite">
       <span class="start__dot" />
       {{ device.demo && !isGeneric && demoKeys ? t('live.startHintDemo') : t('live.startHint') }}
@@ -803,9 +795,10 @@ function onTypeKey(e: KeyboardEvent) {
 .testtab { container: key-test-workspace / inline-size; display: flex; flex-direction: column; min-width: 0; --tab-gap: 0; }
 /* DESIGN E §3.5 (patch 2026-11-14): the keyboard frame is TabKeyboard's (the class `board` stays: the ?check=1 scroll
    measures it). Under it: the keycap legend row, then one row with the follow hint (left, wraps in its own cell) and the
-   key-lock banner (right). "Theo dõi phím" and its switches are in the scope line (.ktools, teleported like Travel's chips). */
+   key-lock banner (right). "Theo dõi phím" and its switches sit at the top of the scroll body, not in the fixed header. */
 .ktools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); white-space: nowrap; }
 .ktools :deep(.seg__opt) { flex: 1; }
+.ktools--body { padding: var(--s-2) 0 var(--s-3); border-bottom: 1px solid var(--line-1); }
 .ktrow { display: flex; align-items: center; gap: var(--s-3) var(--s-4); min-height: 32px; }
 .ktrow .hint { flex: 1 1 220px; min-width: 0; margin: 0; text-wrap: pretty; }
 .hint { color: var(--fg-3); font-size: var(--fs-label); }

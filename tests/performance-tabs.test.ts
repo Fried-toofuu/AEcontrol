@@ -610,14 +610,14 @@ describe('Performance tabs: sidebar, titles, the tab row', () => {
     }
   });
 
-  it('15. Key test puts "Theo dõi phím" and its switches in the scope line (named by the visible label); the hint and key lock stay under the keyboard', async () => {
+  it('15. Key test puts "Theo dõi phím" and its switches at the top of the scroll body, leaving the hint and key lock under the keyboard', async () => {
     await at('/performance?tab=test');
-    const tools = w!.find('.ph__tools');
-    const group = tools.find('.ktools [role="radiogroup"]');
+    const tools = w!.find('#ptab-panel .tab-scroll .ktools');
+    const group = tools.find('[role="radiogroup"]');
     expect(group.exists()).toBe(true);
     expect(group.attributes('aria-label')).toBeUndefined();
     expect(document.getElementById(group.attributes('aria-labelledby')!)!.textContent).toBe(t('live.follow'));
-    expect(w!.find('#ptab-panel .ktools').exists()).toBe(false);
+    expect(w!.find('.ph__tools .ktools').exists()).toBe(false);
     expect(w!.find('#ptab-panel .ktrow .hint').text()).toBe(t('live.followAutoHint'));
     expect(w!.find('#ptab-panel .ktrow .klock').exists()).toBe(true);
     // Ghim: "Tất cả phím" joins the tools, the hint under the keyboard follows
@@ -626,9 +626,9 @@ describe('Performance tabs: sidebar, titles, the tab row', () => {
     await settle();
     expect(tools.text()).toContain(t('live.allKeys'));
     expect(w!.find('#ptab-panel .ktrow .hint').text()).toBe(t('live.followPinnedHint'));
-    // another tab: the tools leave the scope line
+    // another tab: the tools leave with the tab
     await click('travel');
-    expect(tools.find('.ktools').exists()).toBe(false);
+    expect(w!.find('.ktools').exists()).toBe(false);
   });
 });
 

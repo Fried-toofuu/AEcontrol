@@ -3,7 +3,7 @@
 // phím) over one keyboard frame. The tab is ?tab= (normalised by the router's beforeEach) plus one localStorage key;
 // opening a tab is a history entry and sends nothing to the keyboard. Travel, Advanced and Switch are kept alive (their
 // data is read once per profile); Calibration and Key test start over each time, as their pages did.
-import { computed, defineAsyncComponent, inject, onBeforeUnmount, provide, ref, watch } from 'vue';
+import { computed, defineAsyncComponent, inject, onBeforeUnmount, ref, watch } from 'vue';
 import type { Component } from 'vue';
 import { onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router';
 import type { RouteLocationNormalized } from 'vue-router';
@@ -11,7 +11,6 @@ import { IconLock } from '@tabler/icons-vue';
 import PageLayout from '../components/shell/PageLayout.vue';
 import { NavActuation, NavAdvanced, NavCalibration, NavSwitch, NavTest } from '../components/icons/NavIcons';
 import TravelTab from '../components/performance/TravelTab.vue';
-import { PTAB_TOOLS } from '../components/performance/tabTools';
 import { captureTravelNavigation, navigateTravel, TRAVEL_VIEW, type TravelMetric } from '../components/performance/travel-view';
 import { asPerfTab, saveTab, storedTab } from '../router';
 import type { PerfTab } from '../router';
@@ -76,9 +75,6 @@ const tabItems = computed(() => visibleTabs.value.map((x) => ({
   disabled: calBusy.value && x.id !== 'calibration', hint: calBusy.value ? t('ptab.locked') : undefined,
 })));
 const current = computed(() => TABS.find((x) => x.id === tab.value)!);
-// ----- view tools: the open tab (Travel) teleports them into the toolbar
-const toolsEl = ref<HTMLElement | null>(null);
-provide(PTAB_TOOLS, toolsEl);
 
 // ----- locks and drafts (DESIGN E §3.7)
 /** The open tab's instance; only AdvancedTab exposes anything (`dirty`, `askDiscard`). */
@@ -113,9 +109,6 @@ onBeforeUnmount(offGate);
 
 <template>
   <PageLayout class="perf-page" :title="pageTitle" :doc-title="pageDocTitle">
-    <template v-if="tab === 'test'" #toolbar>
-      <div class="ph"><div ref="toolsEl" class="ph__tools" /></div>
-    </template>
     <div class="perf-wrap">
       <p v-if="calBusy" class="ph__lock" role="status"><IconLock :size="15" aria-hidden="true" />{{ t('ptab.locked') }}</p>
       <p v-for="item in tabItems" :id="`ptab-${item.id}-d`" :key="item.id" class="sr-only">{{ `${item.sub}. ${item.scope}.` }}</p>
